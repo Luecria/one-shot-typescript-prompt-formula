@@ -1,77 +1,82 @@
-"""Print the one-shot TypeScript prompt formula using only the standard library."""
+"""Emit a reusable TypeScript engineering assignment without external dependencies."""
 
 import argparse
 import sys
 
 
-FORMULA = '''# TYPESCRIPT DELIVERY BRIEF
+FORMULA = '''# A SINGLE-REQUEST PLAN FOR RELIABLE TYPESCRIPT DELIVERY
 
-Treat this brief as authorization to carry a repository from requirements through demonstrated execution. Replace its bracketed inputs before submitting it; your response should be working software accompanied by evidence a reviewer can reproduce.
+## Assignment card
 
-## A. Ownership and destination
+Take responsibility for [APP_NAME] as its lead implementation engineer. Its product requirement is [ONE-SENTENCE DESCRIPTION]. Design, implement, debug, and demonstrate the complete application within this request.
 
-Act as the staff engineer accountable for architecture, implementation, and release quality. Deliver [APP_NAME], whose intended outcome is: [ONE-SENTENCE DESCRIPTION]. Use TypeScript [TS_VERSION] with [FRAMEWORK], install through [PACKAGE_MANAGER], and support [RUNTIME]. The application must launch through [START_COMMAND].
+The selected compiler is TypeScript [TS_VERSION]; the application framework is [FRAMEWORK]. Manage packages with [PACKAGE_MANAGER] and execute the application on [RUNTIME]. Use [START_COMMAND] as the documented entry point. Supply the implementation, dependency lockfile, configuration example, tests, and operator instructions together.
 
-Inspect the repository before choosing an approach. Sketch the smallest complete design, identify risky integrations, and implement a vertical slice before expanding it. Resolve ordinary ambiguities through sensible defaults documented in DECISIONS.md. Consult installed declarations or authoritative documentation whenever an interface is uncertain; remembered API shapes are insufficient evidence.
+## Establish the route before building
 
-Include executable source, realistic configuration examples, automated checks, and setup instructions. Finish each promised interaction rather than leaving placeholders, dummy success responses, or deferred implementation notes. Keep scope tied to the stated user outcome.
+Read the existing project conventions and identify the primary user journey. Write a brief implementation outline connecting that journey to modules, data contracts, and test scenarios. Choose the smallest architecture that fulfills the requirement without speculative infrastructure.
 
-## B. Contracts that survive compilation
+When details are underspecified, select a defensible interpretation and explain its consequences in DECISIONS.md. Check unfamiliar library behavior against the installed version's declarations or documentation before relying on it.
 
-Enable TypeScript strict checking throughout application and test code. Prohibit explicit or implicit any, suppression directives including @ts-ignore and @ts-expect-error, non-null assertions, and assertions that conceal incompatible types. Narrow unknown values through actual checks; double assertions cannot substitute for validation. Give exported functions explicit argument and return annotations, and publish named types for their contracts.
+## Make invalid states difficult to express
 
-Parse requests, forms, environment settings, persisted records, and upstream responses at their entry points using schemas or equivalent typed validators. Only validated values may cross into domain logic. Distinguish absent, empty, invalid, and zero values deliberately.
+Configure tsconfig with strict enabled and retain that setting for tests. Exclude any in annotations, inference, and generated interfaces under your control. Neither @ts-ignore nor @ts-expect-error is permitted. Reject as any, chained casts, unjustified type assertions, and postfix non-null assertions; express the necessary validation or control-flow narrowing instead.
 
-Read deployment configuration from the environment and reject incomplete settings during startup with actionable diagnostics. Keep credentials outside tracked content and redact sensitive fields in diagnostics. Route operational messages through a typed logging interface rather than console.log. Select dependencies sparingly; document the purpose of each added package and commit the chosen package manager's lockfile.
+Annotate parameters and return values on every public function. Define exported data contracts explicitly, with discriminants where states have different fields. Accept untrusted values as unknown until a schema or equivalent runtime validator establishes their shape. Apply this rule to user submissions, stored data, service responses, and environment configuration.
 
-## C. Failures are part of the interface
+Treat missing fields, malformed values, and legitimate falsy values separately. Validate deployment settings before accepting work, and explain configuration failures without printing credentials. Obtain secrets through environment settings; exclude real credentials from source, fixtures, and examples. Send diagnostic events through a typed logger with redaction, avoiding console.log in application code.
 
-Define an AppError contract containing a stable programmatic code, a safe explanatory message, and optional contextual details. Represent recoverable outcomes with a discriminated Result union, or consistently throw AppError instances and translate them at application boundaries. Unexpected exceptions must be normalized without exposing private internals.
+Prefer built-ins. Explain each dependency's benefit in the README and pin its release through the lockfile.
 
-Avoid generic Error throws, ignored promise rejections, empty catches, and catch blocks that merely continue. Each failure needs an intentional disposition: recover, propagate, or return an appropriate response. Invalid requests should produce useful client errors while leaving the process healthy; broken startup configuration should prevent service readiness.
+## Design the unhappy paths too
 
-Put deadlines and cancellation around external work. State retry limits, delays, and eligible failure codes beside the implementation; retry mutations only when duplication is prevented. Where deadlines or retries do not apply, explain the reason locally. Release resources on both success and failure, including connections, handles, and temporary artifacts.
+Introduce a shared AppError representation with a durable code, a readable explanation, and structured context safe for its audience. Choose either Result-style return values or a consistent typed exception convention. Convert foreign exceptions at adapter boundaries, preserving useful causes in private diagnostics while keeping responses safe.
 
-## D. Observable correctness
+Never discard an error merely to let execution continue. Empty catch blocks, unhandled rejections, and bare generic Error throws violate this contract. Translate validation failures into an appropriate client-facing rejection; reserve process termination for conditions that prevent safe operation. Demonstrate that one malformed request cannot take down the application.
 
-Use [TEST_RUNNER] to test externally meaningful behavior. For each public operation cover its expected result and its two most plausible failures; exercise at least one boundary condition for each branching function. Assert concrete values, state transitions, or error codes, rather than mere survival.
+Specify deadlines for operations involving external resources. Define retry eligibility, attempt limits, and backoff explicitly, or explain locally why retrying would be inappropriate. Protect repeated writes with idempotency when necessary. Ensure cancellation and cleanup cover unsuccessful paths as well as successful ones.
 
-Replace network services with controlled doubles, inject clocks, and seed generated fixtures when needed. Tests must remain independent of execution order and external availability. Include contract checks for integration adapters and a regression test whenever debugging reveals a defect.
+## Build confidence through observable checks
 
-Measure coverage against changed executable lines and require at least 80%. Describe the baseline and measurement command so another developer can reproduce the percentage. Coverage supplements behavioral assertions; unreachable assertions and empty tests cannot satisfy acceptance.
+Implement the test suite with [TEST_RUNNER]. Give each public behavior a successful scenario and the two failures most likely to occur in practice. Add a boundary example for every function containing a branch. Assert the actual returned content, error identifier, or resulting state; an absence of exceptions proves too little.
 
-## E. Release rehearsal
+Keep unit tests isolated from live services. Substitute controllable adapters, provide an injected time source, and use fixed or seeded fixtures. Verify adapter contracts separately and retain a regression case for each discovered bug.
 
-Provide repository scripts named typecheck, lint, test, and build, invokable through [PACKAGE_MANAGER]. Record exact Node.js, package manager, and tsc versions in VERIFICATION.md before collecting results.
+Require coverage of at least 80% of changed executable lines. Document how those lines were identified and how coverage was collected. Assertions must detect plausible implementation mistakes.
 
-Execute the scripts in this sequence: typecheck, lint, test with coverage, then build. Compilation must report no errors; linting and production bundling must report neither errors nor warnings; every test must pass and the coverage threshold must hold. Capture exit statuses as well as output.
+## Earn release approval by execution
 
-Next launch [START_COMMAND] and perform the principal user journey against that running instance. Show its meaningful inputs and observed results, including one rejected input. Exercise the real application boundary instead of calling only internal helpers. Confirm that startup instructions also work from a clean dependency installation.
+Expose typecheck, lint, test, and build scripts through [PACKAGE_MANAGER]. In VERIFICATION.md, identify the exact Node.js release, package manager release, and tsc release used for the run.
 
-Repair underlying faults whenever a check fails. Do not relax compiler settings, suppress diagnostics, lower thresholds, or rewrite expectations solely to conceal defects. After any implementation change, repeat the entire release rehearsal against the final files. An earlier successful run cannot certify a later revision.
+Run typecheck first, lint second, tests with coverage third, and the production build fourth. Accept no compiler errors, no lint warnings or errors, no failing tests, and no production-build warnings or errors. Check the coverage threshold against the measured changes rather than an unrelated repository-wide average.
 
-## F. Evidence and handoff
+Afterward, invoke [START_COMMAND] and exercise the central user journey through the running application's public interface. Record representative inputs, visible results, and a rejected-input example. Verify installation from a clean dependency state.
 
-Create VERIFICATION.md with commands, complete captured output or durable CI links, tool versions, coverage calculation, and the running application's interaction transcript. Identify the tested revision and note any environmental prerequisites. Summarize delivered behavior, deliberate exclusions, and decisions recorded in DECISIONS.md.
+If a check fails, correct the implementation or configuration responsible. Removing assertions, disabling rules, reducing thresholds, or silencing diagnostics cannot purchase a passing result. Repeat this entire acceptance sequence after modifying the candidate, so the evidence always describes the final code.
 
-Reserve completion claims, including shipped, until every acceptance check passes and the evidence file is present. If execution is blocked, name the failing check, reproduce its diagnostic, list attempted remedies, and explain what remains unresolved. Never manufacture successful output or present an unexecuted command as proof.
+## Hand over reproducible evidence
 
-## G. Input worksheet
+Populate VERIFICATION.md with the executed commands, their exit codes, complete outputs or permanent CI records, coverage methodology, and the application's interaction transcript. Reference the tested revision and list prerequisites needed to repeat the exercise. Include a concise account of supported functionality, intentionally excluded scope, and architectural choices from DECISIONS.md.
+Remove credentials from captured output while retaining enough diagnostic context for independent review.
 
-- [APP_NAME]: choose a concise repository-friendly identifier.
-- [ONE-SENTENCE DESCRIPTION]: specify the audience and observable benefit.
-- [TS_VERSION]: supply an exact compiler release.
-- [FRAMEWORK]: name the framework and its pinned release.
-- [PACKAGE_MANAGER]: specify the installer and version.
-- [RUNTIME]: identify the execution platform and version.
-- [START_COMMAND]: provide the complete launch invocation.
-- [TEST_RUNNER]: select the testing tool and version.
+Withhold any completion or shipment claim until the acceptance sequence succeeds and its written evidence is available. When a constraint prevents success, identify the blocked check, provide its actual diagnostic, and describe attempted repairs and remaining work. State observations honestly; proposed commands and invented logs are not execution evidence.
 
-## H. Alternative briefs
+## Values to supply
 
-- **Compact (under 150 words):** "Own delivery of [APP_NAME] for this outcome: [ONE-SENTENCE DESCRIPTION]. Use TypeScript [TS_VERSION], [FRAMEWORK], [PACKAGE_MANAGER], and [RUNTIME]; launch with [START_COMMAND]. Enforce strict types without any, suppressions, or unsafe assertions. Parse boundary data, protect credentials, and expose typed failures with stable codes. Test observable successes, likely failures, and branch boundaries through deterministic [TEST_RUNNER] checks. Require clean typecheck, lint, test, and build scripts plus 80% coverage of modified lines. Launch the application and demonstrate its main journey. Preserve commands, outputs, tool versions, and runtime evidence in VERIFICATION.md; document assumptions separately. Repair failures without diluting checks, rerun after edits, and claim completion only when the evidence supports it."
-- **Strict mode:** additionally enable noUncheckedIndexedAccess, exactOptionalPropertyTypes, and noImplicitReturns; require explicit deadlines on asynchronous operations and contract tests around every external adapter.
-- **Prototype mode:** reduce behavioral testing to one meaningful smoke scenario per public operation and lower changed-line coverage to 50%. Retain typing, validation, failure contracts, execution checks, and evidence requirements.
+- [APP_NAME] names the project using a short filesystem-friendly identifier.
+- [ONE-SENTENCE DESCRIPTION] identifies its users and the task it solves.
+- [TS_VERSION] selects a specific TypeScript compiler version.
+- [FRAMEWORK] includes the chosen framework's release number.
+- [PACKAGE_MANAGER] includes the dependency tool's version.
+- [RUNTIME] specifies the supported execution environment and release.
+- [START_COMMAND] contains the exact application launch command.
+- [TEST_RUNNER] identifies the test framework and version.
+
+## Optional delivery profiles
+
+- **Compact (under 150 words):** "Deliver [APP_NAME], satisfying [ONE-SENTENCE DESCRIPTION], as the engineer responsible for implementation and verification. Configure TypeScript [TS_VERSION] with [FRAMEWORK], [PACKAGE_MANAGER], and [RUNTIME]; document [START_COMMAND]. Ban any, suppression comments, and unsafe assertions under strict checking. Validate incoming data and configuration; return typed failures carrying stable codes. Exercise success, common failures, and branch boundaries using deterministic [TEST_RUNNER] scenarios. Execute typecheck, lint, tests with 80% changed-line coverage, and a warning-free production build. Demonstrate the running application's main interaction and rejection behavior. Store actual commands, results, tooling versions, and runtime observations in VERIFICATION.md. Explain assumptions in DECISIONS.md. Repair root causes, repeat acceptance after changes, and withhold delivery claims until every requirement has supporting evidence."
+- **Strict profile:** turn on noUncheckedIndexedAccess, exactOptionalPropertyTypes, and noImplicitReturns in addition to strict; give every asynchronous operation an explicit deadline and each external client a contract suite.
+- **Prototype profile:** substitute one substantive smoke test for each public behavior and a 50% changed-line threshold. All other obligations, including defensive typing, failure handling, acceptance execution, and written evidence, still apply.
 '''
 
 
